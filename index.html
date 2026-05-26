@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ COIN QUEST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=MedievalSharp&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #f5c842;
+            --gold-dark: #c9a227;
+            --gold-glow: #ffe680;
+            --bg-deep: #0a0608;
+            --bg-panel: #110d0f;
+            --bg-card: #1a1215;
+            --bg-card2: #201519;
+            --red: #e03535;
+            --red-dark: #a01f1f;
+            --green: #3dcc6e;
+            --blue: #4ea8f5;
+            --purple: #9b6dff;
+            --text: #f0e6c8;
+            --text-dim: #8a7a5a;
+            --border: #3a2a1a;
+            --boss-red: #ff2a2a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(100, 40, 10, 0.12) 0%, transparent 60%),
+            radial-gradient(ellipse at 80% 20%, rgba(60, 20, 80, 0.10) 0%, transparent 50%);
+        }
+
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            text-align: center;
+            padding: 18px 10px 10px;
+            position: relative;
+            z-index: 10;
+            border-bottom: 1px solid rgba(245, 200, 66, 0.15);
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            background: linear-gradient(135deg, #f5c842 0%, #fff6a0 40%, #c9a227 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(245, 200, 66, 0.5));
+        }
+
+        .coin-count {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            margin-top: 4px;
+            text-shadow: 0 0 20px rgba(245, 200, 66, 0.7);
+        }
+
+        .cps-display {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 220px 1fr 220px;
+            gap: 0;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            z-index: 5;
+            min-height: calc(100vh - 120px);
+        }
+
+        @media(max-width: 760px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .sidebar.active-mobile {
+                display: block;
+            }
+        }
+
+        .sidebar {
+            border-right: 1px solid rgba(245, 200, 66, 0.08);
+            padding: 14px 10px;
+            background: rgba(17, 13, 15, 0.7);
+            overflow-y: auto;
+            max-height: calc(100vh - 120px);
+        }
+
+        .sidebar:last-child {
+            border-right: none;
+            border-left: 1px solid rgba(245, 200, 66, 0.08);
+        }
+
+        .sidebar h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--gold-dark);
+            text-transform: uppercase;
+            text-align: center;
+            padding: 6px 0 10px;
+            border-bottom: 1px solid rgba(245, 200, 66, 0.15);
+            margin-bottom: 10px;
+        }
+
+        .shop-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 10px;
+            margin-bottom: 7px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shop-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(245, 200, 66, 0.04), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .shop-item:hover::before {
+            opacity: 1;
+        }
+
+        .shop-item:hover {
+            border-color: rgba(245, 200, 66, 0.35);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .shop-item.cant-afford {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .shop-item.cant-afford:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .shop-item .item-name {
+            font-family: 'Cinzel', serif;
+            font-size: 0.72rem;
+            color: var(--gold);
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+        }
+
+        .shop-item .item-desc {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            line-height: 1.3;
+        }
+
+        .shop-item .item-price {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            color: var(--gold-glow);
+            margin-top: 5px;
+        }
+
+        .shop-item .item-count {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 0.6rem;
+            background: rgba(245, 200, 66, 0.15);
+            border: 1px solid rgba(245, 200, 66, 0.2);
+            border-radius: 10px;
+            padding: 1px 6px;
+            color: var(--gold-dark);
+            font-family: 'Cinzel', serif;
+        }
+
+        .char-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            position: relative;
+        }
+
+        .char-item:hover {
+            border-color: rgba(155, 109, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .char-item.owned {
+            border-color: rgba(61, 204, 110, 0.3);
+        }
+
+        .char-item.equipped {
+            border-color: var(--gold);
+            background: rgba(245, 200, 66, 0.06);
+        }
+
+        .char-item .char-emoji {
+            font-size: 2.2rem;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .char-item .char-name {
+            font-family: 'Cinzel', serif;
+            font-size: 0.68rem;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+        }
+
+        .char-item .char-bonus {
+            font-size: 0.6rem;
+            color: var(--purple);
+            margin-top: 2px;
+        }
+
+        .char-item .char-price {
+            font-size: 0.7rem;
+            color: var(--gold-glow);
+            margin-top: 4px;
+        }
+
+        .char-item .char-status {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            font-size: 0.55rem;
+            padding: 1px 5px;
+            border-radius: 8px;
+        }
+
+        .char-item.equipped .char-status {
+            background: rgba(245, 200, 66, 0.2);
+            color: var(--gold);
+        }
+
+        .char-item.owned:not(.equipped) .char-status {
+            background: rgba(61, 204, 110, 0.15);
+            color: var(--green);
+        }
+
+        .char-item.cant-afford {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .char-item.cant-afford:hover {
+            transform: none;
+        }
+
+        .center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px 10px;
+            gap: 16px;
+        }
+
+        .click-zone {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .click-ring {
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 2px solid rgba(245, 200, 66, 0.15);
+            animation: ring-pulse 3s ease-in-out infinite;
+        }
+
+        .click-ring:nth-child(2) {
+            width: 210px;
+            height: 210px;
+            animation-delay: 1s;
+        }
+
+        .click-ring:nth-child(3) {
+            width: 240px;
+            height: 240px;
+            animation-delay: 2s;
+        }
+
+        @keyframes ring-pulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.08;
+                transform: scale(1.03);
+            }
+        }
+
+        #clickBtn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffe680, #f5c842 40%, #c9a227 75%, #7a5c0a);
+            border: 3px solid rgba(245, 200, 66, 0.6);
+            cursor: pointer;
+            font-size: 4rem;
+            box-shadow: 0 0 40px rgba(245, 200, 66, 0.35), 0 0 80px rgba(245, 200, 66, 0.12), inset 0 4px 12px rgba(255, 255, 255, 0.25), inset 0 -4px 10px rgba(0, 0, 0, 0.35);
+            transition: all 0.08s;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #clickBtn:active, #clickBtn.clicking {
+            transform: scale(0.92);
+            box-shadow: 0 0 20px rgba(245, 200, 66, 0.5), inset 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        #clickBtn .char-display {
+            font-size: 3.5rem;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .float-text {
+            position: fixed;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold-glow);
+            text-shadow: 0 0 10px rgba(245, 200, 66, 0.8);
+            pointer-events: none;
+            animation: float-up 0.9s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            80% {
+                opacity: 0.8;
+                transform: translateY(-60px) scale(1.15);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-90px) scale(0.8);
+            }
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            width: 100%;
+            max-width: 320px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat span {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        #boss-area {
+            width: 100%;
+            max-width: 340px;
+            background: linear-gradient(135deg, #1a0505, #2a0808);
+            border: 2px solid var(--boss-red);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 42, 42, 0.3), inset 0 0 30px rgba(0, 0, 0, 0.5);
+            animation: boss-pulse 1.5s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes boss-pulse {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(255, 42, 42, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(255, 42, 42, 0.55);
+            }
+        }
+
+        #boss-area.visible {
+            display: block;
+        }
+
+        .boss-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            color: var(--boss-red);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .boss-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: #ff6060;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 0 15px rgba(255, 60, 60, 0.6);
+        }
+
+        .boss-emoji {
+            font-size: 3.5rem;
+            margin: 8px 0;
+            line-height: 1;
+        }
+
+        .boss-hp-bar {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 42, 42, 0.3);
+            border-radius: 8px;
+            height: 18px;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative;
+        }
+
+        .boss-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #e03535, #ff6060);
+            border-radius: 8px;
+            transition: width 0.2s;
+            position: relative;
+        }
+
+        .boss-hp-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .boss-hp-text {
+            font-size: 0.7rem;
+            color: #ff9090;
+            font-family: 'Cinzel', serif;
+            margin-bottom: 4px;
+        }
+
+        .boss-dmg-info {
+            font-size: 0.6rem;
+            color: rgba(255, 150, 150, 0.6);
+            margin-top: 4px;
+        }
+
+        #boss-btn {
+            margin-top: 10px;
+            background: linear-gradient(135deg, #7a0000, #c01010);
+            border: 1px solid rgba(255, 60, 60, 0.4);
+            color: #ffaaaa;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        #boss-btn:hover {
+            background: linear-gradient(135deg, #9a0000, #e01010);
+            transform: scale(1.04);
+        }
+
+        #boss-btn:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes boss-appear {
+            0% {
+                transform: scale(0.5) rotate(-10deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1) rotate(2deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        #boss-area.visible {
+            animation: boss-appear 0.6s ease-out, boss-pulse 1.5s ease-in-out 0.6s infinite;
+        }
+
+        #notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--bg-card);
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--gold);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 200, 66, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        #notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #boss-warning {
+            position: fixed;
+            inset: 0;
+            background: rgba(80, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        #boss-warning.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #boss-warning .warning-box {
+            background: linear-gradient(135deg, #1a0000, #3a0505);
+            border: 3px solid var(--boss-red);
+            border-radius: 20px;
+            padding: 40px 60px;
+            text-align: center;
+            box-shadow: 0 0 60px rgba(255, 0, 0, 0.5);
+            animation: warning-shake 0.4s ease-in-out 3;
+        }
+
+        @keyframes warning-shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        #boss-warning .warning-emoji {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        #boss-warning .warning-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--boss-red);
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        #boss-warning .warning-sub {
+            color: #ff8888;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 320px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+            border-radius: 8px;
+            transition: width 0.3s;
+        }
+
+        .progress-label {
+            font-size: 0.62rem;
+            color: var(--text-dim);
+            text-align: center;
+            margin-top: 3px;
+        }
+
+        .tab-bar {
+            display: none;
+            gap: 4px;
+            padding: 6px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-family: 'Cinzel', serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.08em;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.08);
+        }
+
+        @media(max-width: 760px) {
+            .tab-bar {
+                display: flex;
+            }
+            .sidebar {
+                display: none;
+                max-height: none;
+                border: none;
+                padding: 10px;
+            }
+            .sidebar.active-mobile {
+                display: block;
+            }
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .center {
+                padding: 14px 6px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 200, 66, 0.2);
+            border-radius: 2px;
+        }
+
+        .section-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.6rem;
+            letter-spacing: 0.18em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            text-align: center;
+            margin: 10px 0 5px;
+            padding: 0 0 5px;
+            border-bottom: 1px solid rgba(245, 200, 66, 0.08);
+        }
+
+        .kills-badge {
+            display: inline-block;
+            background: rgba(255, 42, 42, 0.12);
+            border: 1px solid rgba(255, 42, 42, 0.3);
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.62rem;
+            color: #ff8888;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div id="notification"></div>
+<div id="boss-warning">
+    <div class="warning-box">
+        <span class="warning-emoji">👹</span>
+        <div class="warning-title">⚔️ БОСС ПОЯВИЛСЯ! ⚔️</div>
+        <div class="warning-sub" id="warning-sub-text">Он украдёт твои монеты! Сражайся!</div>
+    </div>
+</div>
+<header>
+    <h1>⚔ COIN QUEST ⚔</h1>
+    <div class="coin-count">🪙 <span id="coin-display">0</span> монет</div>
+    <div class="cps-display">Всего заработано: <span id="total-display">0</span> • CPS: <span id="cps-display">0</span></div>
+</header>
+<div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('game')">🎮 Игра</button>
+    <button class="tab-btn" onclick="showTab('upgrades')">⚡ Улучшения</button>
+    <button class="tab-btn" onclick="showTab('chars')">🧙 Герои</button>
+</div>
+<div class="layout">
+    <div class="sidebar" id="tab-upgrades">
+        <h2>⚡ Улучшения</h2>
+        <div id="upgrade-list"></div>
+    </div>
+    <div class="center" id="tab-game">
+        <div class="stats-bar">
+            <div class="stat">Клик<span id="per-click">×1</span></div>
+            <div class="stat">Боссов<span id="bosses-killed">0</span></div>
+            <div class="stat">Герой<span id="active-hero">🧙</span></div>
+        </div>
+        <div class="click-zone">
+            <div class="click-ring"></div>
+            <div class="click-ring"></div>
+            <div class="click-ring"></div>
+            <button id="clickBtn" onclick="handleClick(event)">
+                <span class="char-display" id="hero-display">🧙</span>
+            </button>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="boss-progress" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progress-label">До босса: 10000 монет</div>
+        <div id="boss-area">
+            <div class="boss-title">⚠ Вторжение ⚠</div>
+            <div class="boss-name" id="boss-name">Дракон Хаоса</div>
+            <div class="boss-emoji" id="boss-emoji">🐉</div>
+            <div class="boss-hp-text">HP: <span id="boss-hp-text">100</span> / <span id="boss-hp-max">100</span></div>
+            <div class="boss-hp-bar">
+                <div class="boss-hp-fill" id="boss-hp-fill" style="width:100%"></div>
+            </div>
+            <div class="boss-dmg-info">Потеря монет: <span id="boss-steal">10</span>/сек • Урон за клик: <span id="boss-click-dmg">1</span></div>
+            <button id="boss-btn" onclick="attackBoss(event)">⚔️ АТАКОВАТЬ!</button>
+        </div>
+    </div>
+    <div class="sidebar" id="tab-chars">
+        <h2>🧙 Герои</h2>
+        <div id="char-list"></div>
+    </div>
+</div>
+<script>
+    // ===================== GAME STATE =====================
+    const state = {
+        coins: 0,
+        totalCoins: 0,
+        clickValue: 1,
+        cps: 0,
+        bossKills: 0,
+        bossThreshold: 40000,
+        activeChar: 0,
+        bossCooldownClicks: 0, // сколько кликов осталось до возможности появления нового босса
+
+        boss: {
+            active: false,
+            hp: 0,
+            maxHp: 100,
+            name: '',
+            emoji: '',
+            stealRate: 10,
+            number: 0
+        },
+
+        upgrades: [
+            { id:'dbl', name:'Двойной удар', desc:'Умножает клики ×2', price:100, effect:'×2', bought:0, maxBuy:5, mult:2 },
+            { id:'triple', name:'Тройная сила', desc:'Умножает клики ×3', price:500, effect:'×3', bought:0, maxBuy:5, mult:3 },
+            { id:'golden', name:'Золотой перст', desc:'×5 к каждому клику', price:2000, effect:'×5', bought:0, maxBuy:3, mult:5 },
+            { id:'mythic', name:'Мифическая мощь', desc:'×10 к каждому клику', price:10000, effect:'×10', bought:0, maxBuy:3, mult:10 },
+            { id:'divine', name:'Божественный удар', desc:'×25 к каждому клику', price:50000, effect:'×25', bought:0, maxBuy:2, mult:25 },
+            { id:'auto1', name:'Гном-сборщик', desc:'+2 монеты/сек автоматически', price:300, effect:'+2/сек', bought:0, maxBuy:10, cps:2 },
+            { id:'auto2', name:'Торговец монетами', desc:'+10 монет/сек', price:1500, effect:'+10/сек', bought:0, maxBuy:10, cps:10 },
+            { id:'auto3', name:'Алхимик золота', desc:'+50 монет/сек', price:8000, effect:'+50/сек', bought:0, maxBuy:10, cps:50 },
+            { id:'auto4', name:'Монетный двор', desc:'+200 монет/сек', price:40000, effect:'+200/сек', bought:0, maxBuy:5, cps:200 },
+            { id:'bossdef', name:'Щит от босса', desc:'Уменьшает кражу монет боссом на 30%', price:3000, effect:'-30% кража', bought:0, maxBuy:3, bossReduce:0.3 },
+            { id:'bossatk', name:'Острый клинок', desc:'×2 урона по боссу', price:5000, effect:'×2 урон боссу', bought:0, maxBuy:4, bossMult:2 },
+        ],
+
+        chars: [
+            { id:0, name:'Маг', emoji:'🧙', desc:'Обычный волшебник', price:0, owned:true, bonus:'+0%' },
+            { id:1, name:'Рыцарь', emoji:'⚔️', desc:'+20% к кликам', price:500, owned:false, bonus:'+20% клики', clickMult:1.2 },
+            { id:2, name:'Дракон', emoji:'🐲', desc:'+50% к кликам', price:2000, owned:false, bonus:'+50% клики', clickMult:1.5 },
+            { id:3, name:'Фея', emoji:'🧚', desc:'+1 монета/сек', price:800, owned:false, bonus:'+1/сек', cps:1 },
+            { id:4, name:'Пират', emoji:'🏴‍☠️', desc:'+2 монеты/сек', price:3000, owned:false, bonus:'+2/сек', cps:2 },
+            { id:5, name:'Робот', emoji:'🤖', desc:'×2 к кликам и +5/сек', price:8000, owned:false, bonus:'×2 клики +5/сек', clickMult:2, cps:5 },
+            { id:6, name:'Феникс', emoji:'🦅', desc:'×3 к кликам', price:20000, owned:false, bonus:'×3 клики', clickMult:3 },
+            { id:7, name:'Демон', emoji:'😈', desc:'×5 к кликам +10/сек', price:60000, owned:false, bonus:'×5 клики +10/сек', clickMult:5, cps:10 },
+            { id:8, name:'Бог', emoji:'✨', desc:'×10 к кликам +50/сек', price:250000, owned:false, bonus:'×10 клики +50/сек', clickMult:10, cps:50 },
+        ]
+    };
+
+    const BOSSES = [
+        { name:'Скелет-вор', emoji:'💀' },
+        { name:'Гоблин-грабитель', emoji:'👺' },
+        { name:'Тролль', emoji:'👹' },
+        { name:'Дракон Хаоса', emoji:'🐉' },
+        { name:'Демон Алчности', emoji:'😈' },
+        { name:'Чёрный Рыцарь', emoji:'🗡️' },
+        { name:'Повелитель Теней', emoji:'🌑' },
+        { name:'Король Смерти', emoji:'💀' },
+    ];
+
+    // ===================== PARTICLES =====================
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 35; i++) {
+        particles.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.5 + 0.5,
+            speed: Math.random() * 0.3 + 0.1,
+            opacity: Math.random() * 0.4 + 0.1,
+            drift: (Math.random() - 0.5) * 0.2
+        });
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.y -= p.speed;
+            p.x += p.drift;
+            if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245,200,66,${p.opacity})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===================== COMPUTE VALUES =====================
+    function getClickValue() {
+        let base = 1;
+        state.upgrades.forEach(u => {
+            if (u.mult && u.bought > 0) base *= Math.pow(u.mult, u.bought);
+        });
+        const char = state.chars[state.activeChar];
+        if (char.clickMult) base *= char.clickMult;
+        return Math.floor(base);
+    }
+
+    function getCPS() {
+        let base = 0;
+        state.upgrades.forEach(u => { if (u.cps) base += u.cps * u.bought; });
+        const char = state.chars[state.activeChar];
+        if (char.cps) base += char.cps;
+        return base;
+    }
+
+    function getBossClickDamage() {
+        // Урон по боссу больше не зависит от клик-множителей
+        let base = 1 + state.bossKills;
+        let mult = 1;
+        state.upgrades.forEach(u => {
+            if (u.bossMult && u.bought > 0) mult *= Math.pow(u.bossMult, u.bought);
+        });
+        return Math.max(1, Math.floor(base * mult));
+    }
+
+    function getBossStealReduction() {
+        let red = 0;
+        state.upgrades.forEach(u => {
+            if (u.bossReduce && u.bought > 0) red += u.bossReduce * u.bought;
+        });
+        return Math.min(0.9, red);
+    }
+
+    // ===================== SAVE / LOAD =====================
+    const SAVE_KEY = 'coinQuestSave';
+
+    function saveGame() {
+        const saveData = {
+            coins: state.coins,
+            totalCoins: state.totalCoins,
+            bossKills: state.bossKills,
+            bossThreshold: state.bossThreshold,
+            activeChar: state.activeChar,
+            bossCooldownClicks: state.bossCooldownClicks,
+            upgrades: state.upgrades.map(u => ({ id: u.id, bought: u.bought })),
+            chars: state.chars.map(c => ({ id: c.id, owned: c.owned })),
+            boss: {
+                active: state.boss.active,
+                number: state.boss.number,
+                ...(state.boss.active ? {
+                    hp: state.boss.hp,
+                    maxHp: state.boss.maxHp,
+                    name: state.boss.name,
+                    emoji: state.boss.emoji,
+                    stealRate: state.boss.stealRate
+                } : {})
+            }
+        };
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
+        } catch (e) {
+            // localStorage может быть переполнен или недоступен
+        }
+    }
+
+    function loadGame() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return false;
+            const saveData = JSON.parse(raw);
+
+            state.coins = saveData.coins ?? 0;
+            state.totalCoins = saveData.totalCoins ?? 0;
+            state.bossKills = saveData.bossKills ?? 0;
+            state.bossThreshold = saveData.bossThreshold ?? 40000;
+            state.activeChar = saveData.activeChar ?? 0;
+            state.bossCooldownClicks = saveData.bossCooldownClicks ?? 0;
+
+            if (saveData.upgrades) {
+                saveData.upgrades.forEach(savedUpg => {
+                    const upg = state.upgrades.find(u => u.id === savedUpg.id);
+                    if (upg) upg.bought = savedUpg.bought ?? 0;
+                });
+            }
+
+            if (saveData.chars) {
+                saveData.chars.forEach(savedChar => {
+                    const char = state.chars.find(c => c.id === savedChar.id);
+                    if (char) char.owned = savedChar.owned ?? false;
+                });
+            }
+            state.chars[0].owned = true;
+
+            if (saveData.boss) {
+                state.boss.number = saveData.boss.number ?? 0;
+                state.boss.active = saveData.boss.active ?? false;
+                if (state.boss.active) {
+                    state.boss.hp = saveData.boss.hp;
+                    state.boss.maxHp = saveData.boss.maxHp;
+                    state.boss.name = saveData.boss.name;
+                    state.boss.emoji = saveData.boss.emoji;
+                    state.boss.stealRate = saveData.boss.stealRate;
+                }
+            } else {
+                state.boss.active = false;
+                state.boss.number = 0;
+            }
+
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // ===================== BOSS UI SYNC =====================
+    function updateBossUI() {
+        const bossArea = document.getElementById('boss-area');
+        if (state.boss.active) {
+            bossArea.classList.add('visible');
+            document.getElementById('boss-name').textContent = state.boss.name;
+            document.getElementById('boss-emoji').textContent = state.boss.emoji;
+            document.getElementById('boss-hp-text').textContent = state.boss.hp;
+            document.getElementById('boss-hp-max').textContent = state.boss.maxHp;
+            document.getElementById('boss-hp-fill').style.width = (state.boss.hp / state.boss.maxHp * 100) + '%';
+            const reduction = getBossStealReduction();
+            document.getElementById('boss-steal').textContent = Math.floor(state.boss.stealRate * (1 - reduction));
+            document.getElementById('boss-click-dmg').textContent = getBossClickDamage();
+        } else {
+            bossArea.classList.remove('visible');
+        }
+    }
+
+    // ===================== BOSS LOGIC =====================
+    function getBossHP(killNumber) {
+        return Math.floor(200 * Math.pow(1.8, killNumber));
+    }
+
+    function getNextBossThreshold() {
+        if (state.boss.number === 0) return 10000;
+        return state.bossThreshold + (state.bossKills * 25000);
+    }
+
+    function spawnBoss() {
+        const bossData = BOSSES[state.boss.number % BOSSES.length];
+        const hp = getBossHP(state.boss.number);
+        const stealRate = Math.max(5, Math.floor(15 * Math.pow(1.4, state.boss.number)));
+
+        state.boss.active = true;
+        state.boss.hp = hp;
+        state.boss.maxHp = hp;
+        state.boss.name = bossData.name;
+        state.boss.emoji = bossData.emoji;
+        state.boss.stealRate = stealRate;
+        state.boss.number++;
+
+        updateBossUI();
+        saveGame();
+
+        document.getElementById('warning-sub-text').textContent =
+            `${state.boss.name} крадёт монеты! HP: ${hp} • Кража: ${Math.floor(stealRate * (1 - getBossStealReduction()))}/сек`;
+        const warn = document.getElementById('boss-warning');
+        warn.classList.add('show');
+        setTimeout(() => warn.classList.remove('show'), 2500);
+    }
+
+    function attackBoss(e) {
+        if (!state.boss.active) return;
+        const dmg = getBossClickDamage();
+        state.boss.hp = Math.max(0, state.boss.hp - dmg);
+        updateBossUI();
+        saveGame();
+        showFloatText(e, '-' + dmg + ' ❤️', '#ff6060');
+        if (state.boss.hp <= 0) defeatBoss();
+    }
+
+    function defeatBoss() {
+        state.boss.active = false;
+        state.bossKills++;
+        const reward = Math.floor(state.boss.maxHp * 5);
+        addCoins(reward);
+        document.getElementById('bosses-killed').textContent = state.bossKills;
+        state.bossThreshold += 25000;
+        state.bossCooldownClicks = 200; // запускаем кулдаун в 200 кликов
+        updateBossUI();
+        saveGame();
+        showNotification(`🏆 Босс повержен! +${formatNum(reward)} монет!`);
+        updateProgress();
+    }
+
+    // ===================== CLICK HANDLING =====================
+    function handleClick(e) {
+        const btn = document.getElementById('clickBtn');
+        btn.classList.add('clicking');
+        setTimeout(() => btn.classList.remove('clicking'), 80);
+
+        const val = getClickValue();
+        addCoins(val);
+        showFloatText(e, '+' + val + ' 🪙', '#ffe680');
+
+        // Уменьшаем кулдаун кликов, если он активен
+        if (!state.boss.active && state.bossCooldownClicks > 0) {
+            state.bossCooldownClicks--;
+        }
+
+        checkBossSpawn();
+        saveGame();
+    }
+
+    function addCoins(amount) {
+        state.coins += amount;
+        state.totalCoins += Math.max(0, amount);
+        updateDisplay();
+    }
+
+    function spendCoins(amount) {
+        if (state.coins < amount) return false;
+        state.coins -= amount;
+        updateDisplay();
+        return true;
+    }
+
+    function checkBossSpawn() {
+        if (state.boss.active) return;
+        if (state.bossCooldownClicks > 0) return; // еще не прошло 200 кликов
+        const threshold = getNextBossThreshold();
+        if (state.totalCoins >= threshold) {
+            spawnBoss();
+        }
+    }
+
+    // ===================== DISPLAY =====================
+    function formatNum(n) {
+        if (n >= 1e9) return (n/1e9).toFixed(1) + 'B';
+        if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+        if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+        return Math.floor(n).toString();
+    }
+
+    function updateDisplay() {
+        document.getElementById('coin-display').textContent = formatNum(state.coins);
+        document.getElementById('total-display').textContent = formatNum(state.totalCoins);
+        document.getElementById('per-click').textContent = '×' + formatNum(getClickValue());
+        document.getElementById('cps-display').textContent = formatNum(getCPS());
+        document.getElementById('hero-display').textContent = state.chars[state.activeChar].emoji;
+        document.getElementById('active-hero').textContent = state.chars[state.activeChar].emoji;
+        document.getElementById('bosses-killed').textContent = state.bossKills;
+        updateProgress();
+        renderUpgrades();
+        renderChars();
+    }
+
+    function updateProgress() {
+        if (state.boss.active) {
+            document.getElementById('progress-label').textContent = '⚔️ Бой с боссом!';
+            document.getElementById('boss-progress').style.width = '100%';
+        } else if (state.bossCooldownClicks > 0) {
+            document.getElementById('progress-label').textContent = `⏳ Босс появится через ${state.bossCooldownClicks} кликов`;
+            document.getElementById('boss-progress').style.width = '0%';
+        } else {
+            const threshold = getNextBossThreshold();
+            const pct = Math.min(100, (state.totalCoins / threshold) * 100);
+            document.getElementById('boss-progress').style.width = pct + '%';
+            document.getElementById('progress-label').textContent =
+                `До босса: ${formatNum(Math.max(0, threshold - state.totalCoins))} монет`;
+        }
+    }
+
+    // ===================== SHOP RENDERING =====================
+    function renderUpgrades() {
+        const list = document.getElementById('upgrade-list');
+        let html = '';
+        const clickUps = state.upgrades.filter(u => u.mult || u.bossReduce || u.bossMult);
+        const autoUps = state.upgrades.filter(u => u.cps);
+
+        html += `<div class="section-label">🖱 Клики</div>`;
+        clickUps.forEach(u => html += renderUpgradeItem(u));
+        html += `<div class="section-label">⚙️ Авто-фарм</div>`;
+        autoUps.forEach(u => html += renderUpgradeItem(u));
+        list.innerHTML = html;
+    }
+
+    function renderUpgradeItem(u) {
+        const currentPrice = Math.floor(u.price * Math.pow(1.5, u.bought));
+        const canAfford = state.coins >= currentPrice;
+        const maxed = u.bought >= u.maxBuy;
+        const cls = maxed ? 'shop-item maxed' : (canAfford ? 'shop-item' : 'shop-item cant-afford');
+        const priceText = maxed ? 'МАКС.' : `🪙 ${formatNum(currentPrice)}`;
+        return `<div class="${cls}" onclick="buyUpgrade('${u.id}')">
+            <div class="item-count">${u.bought}/${u.maxBuy}</div>
+            <div class="item-name">${u.name}</div>
+            <div class="item-desc">${u.desc}</div>
+            <div class="item-price">${priceText}</div>
+        </div>`;
+    }
+
+    function buyUpgrade(id) {
+        const u = state.upgrades.find(x => x.id === id);
+        if (!u || u.bought >= u.maxBuy) return;
+        const price = Math.floor(u.price * Math.pow(1.5, u.bought));
+        if (!spendCoins(price)) return;
+        u.bought++;
+        saveGame();
+        showNotification(`⚡ ${u.name} куплено!`);
+        updateDisplay();
+    }
+
+    // ===================== CHARACTER RENDERING =====================
+    function renderChars() {
+        const list = document.getElementById('char-list');
+        let html = '';
+        state.chars.forEach(c => {
+            const isEquipped = state.activeChar === c.id;
+            const isOwned = c.owned;
+            const canAfford = state.coins >= c.price;
+            let cls = 'char-item';
+            if (isEquipped) cls += ' equipped';
+            else if (isOwned) cls += ' owned';
+            else if (!canAfford) cls += ' cant-afford';
+
+            let statusText = '';
+            if (isEquipped) statusText = '<span class="char-status">ОДЕТ</span>';
+            else if (isOwned) statusText = '<span class="char-status">ЕСТЬ</span>';
+
+            const priceText = isOwned ? (isEquipped ? '' : 'Выбрать') : `🪙 ${formatNum(c.price)}`;
+
+            html += `<div class="${cls}" onclick="selectChar(${c.id})">
+                ${statusText}
+                <div class="char-emoji">${c.emoji}</div>
+                <div class="char-name">${c.name}</div>
+                <div class="char-bonus">${c.bonus}</div>
+                ${!isEquipped ? `<div class="char-price">${priceText}</div>` : ''}
+            </div>`;
+        });
+        list.innerHTML = html;
+    }
+
+    function selectChar(id) {
+        const c = state.chars[id];
+        if (c.owned) {
+            state.activeChar = id;
+            saveGame();
+            showNotification(`✨ ${c.name} выбран!`);
+        } else {
+            if (!spendCoins(c.price)) return;
+            c.owned = true;
+            state.activeChar = id;
+            saveGame();
+            showNotification(`🎉 ${c.name} куплен и выбран!`);
+        }
+        updateDisplay();
+    }
+
+    // ===================== FLOAT TEXT =====================
+    function showFloatText(e, text, color) {
+        const el = document.createElement('div');
+        el.className = 'float-text';
+        el.textContent = text;
+        el.style.color = color;
+        const x = e.clientX || e.touches?.[0]?.clientX || window.innerWidth/2;
+        const y = e.clientY || e.touches?.[0]?.clientY || 200;
+        el.style.left = (x - 20 + (Math.random() * 30 - 15)) + 'px';
+        el.style.top = (y - 10) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+    }
+
+    // ===================== NOTIFICATION =====================
+    let notifTimer;
+    function showNotification(msg) {
+        const el = document.getElementById('notification');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(notifTimer);
+        notifTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ===================== GAME LOOP =====================
+    let lastTick = Date.now();
+
+    function gameTick() {
+        const now = Date.now();
+        const delta = (now - lastTick) / 1000;
+        lastTick = now;
+
+        const cps = getCPS();
+        if (cps > 0) {
+            addCoins(cps * delta);
+            checkBossSpawn();
+        }
+
+        if (state.boss.active) {
+            const reduction = getBossStealReduction();
+            const actualSteal = state.boss.stealRate * (1 - reduction) * delta;
+            state.coins = Math.max(0, state.coins - actualSteal);
+            updateBossUI();
+            updateDisplay();
+        }
+    }
+
+    setInterval(gameTick, 50);
+    setInterval(() => { saveGame(); }, 10000);
+
+    // ===================== MOBILE TABS =====================
+    function showTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.sidebar, .center').forEach(el => el.classList.remove('active-mobile'));
+        event.target.classList.add('active');
+
+        if (tab === 'game') document.getElementById('tab-game').classList.add('active-mobile');
+        if (tab === 'upgrades') document.getElementById('tab-upgrades').classList.add('active-mobile');
+        if (tab === 'chars') document.getElementById('tab-chars').classList.add('active-mobile');
+    }
+
+    // Загрузка сохранения и старт
+    if (loadGame()) {
+        updateBossUI();
+    }
+    updateDisplay();
+</script>
+</body>
+</html>
